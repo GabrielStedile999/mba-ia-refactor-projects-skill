@@ -1,6 +1,5 @@
-from flask import Blueprint
-
 from controllers import orders, products, system, users
+from flask import Blueprint
 from middlewares.admin import admin_only
 
 api = Blueprint("api", __name__)

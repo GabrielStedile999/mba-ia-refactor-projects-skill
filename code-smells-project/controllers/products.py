@@ -1,8 +1,8 @@
 from flask import request
-
-from controllers.http import body, success
 from models import products
 from services.validation import filter_price, product
+
+from controllers.http import body, success
 
 
 def index():
@@ -31,9 +31,9 @@ def create():
 
 def update(product_id):
     products.update(product_id, product(body()))
-    return dict(sucesso=True, mensagem="Produto atualizado")
+    return {"sucesso": True, "mensagem": "Produto atualizado"}
 
 
 def delete(product_id):
     products.delete(product_id)
-    return dict(sucesso=True, mensagem="Produto deletado")
+    return {"sucesso": True, "mensagem": "Produto deletado"}

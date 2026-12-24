@@ -1,9 +1,9 @@
 from flask import request
-
-from controllers.http import body
 from models import Task, repository
 from services import reports, validation
 from utils.clock import utc_now
+
+from controllers.http import body
 
 
 def index():

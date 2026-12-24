@@ -1,10 +1,10 @@
 """Inventário estático, sem carregar código nem imprimir linhas da aplicação."""
 
-from collections import Counter
-from pathlib import Path
 import os
 import re
 import sys
+from collections import Counter
+from pathlib import Path
 
 LANGUAGES = {
     "Python": "py",
@@ -24,9 +24,20 @@ LANGUAGES = {
 EXTENSIONS = {
     f".{ext}": lang for lang, group in LANGUAGES.items() for ext in group.split()
 }
-SKIP = set(
-    "node_modules vendor dist build target __pycache__ venv env migrations tests test coverage".split()
-)
+SKIP = {
+    "node_modules",
+    "vendor",
+    "dist",
+    "build",
+    "target",
+    "__pycache__",
+    "venv",
+    "env",
+    "migrations",
+    "tests",
+    "test",
+    "coverage",
+}
 SIGNALS = {
     "Flask": r"\b(?:from|import) flask\b",
     "Express": r"""(?:require\(\s*|from\s*)['"]express['"]""",
@@ -63,7 +74,7 @@ def inventory(root):
                 matches = [
                     str(i)
                     for i, line in enumerate(source, 1)
-                    if re.search(pattern, line, re.I)
+                    if re.search(pattern, line, re.IGNORECASE)
                 ]
                 if matches:
                     print(f"  {label} — {', '.join(matches)}")

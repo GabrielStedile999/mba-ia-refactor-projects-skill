@@ -3,9 +3,8 @@ import secrets
 import sqlite3
 
 from flask import current_app, g
-from werkzeug.security import generate_password_hash
-
 from models.seed import PRODUCTS
+from werkzeug.security import generate_password_hash
 
 
 def get_db():

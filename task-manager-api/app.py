@@ -1,8 +1,7 @@
 import click
-from flask import Flask
-
 from config import settings
 from database import db
+from flask import Flask
 from middlewares.errors import register_errors
 from models import repository
 from routes.category_routes import category_bp

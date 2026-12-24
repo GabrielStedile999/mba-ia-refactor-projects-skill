@@ -1,6 +1,5 @@
-from flask import Blueprint
-
 from controllers import categories
+from flask import Blueprint
 
 category_bp = Blueprint("categories", __name__)
 category_bp.get("/categories")(categories.index)

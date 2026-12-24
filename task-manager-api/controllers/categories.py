@@ -1,6 +1,7 @@
-from controllers.http import body
 from models import Category, repository
 from services.validation import category_fields
+
+from controllers.http import body
 
 
 def index():

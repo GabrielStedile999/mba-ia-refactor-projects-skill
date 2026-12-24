@@ -33,13 +33,13 @@ def product(data):
     category = data.get("categoria", "geral")
     if category not in CATEGORIES:
         raise DomainError("Categoria inválida")
-    return dict(
-        nome=text(data.get("nome"), "Nome", 2),
-        descricao=text(data.get("descricao", ""), "Descrição", 0, 4000),
-        preco=price(data.get("preco")),
-        estoque=integer(data.get("estoque"), "Estoque", 0),
-        categoria=category,
-    )
+    return {
+        "nome": text(data.get("nome"), "Nome", 2),
+        "descricao": text(data.get("descricao", ""), "Descrição", 0, 4000),
+        "preco": price(data.get("preco")),
+        "estoque": integer(data.get("estoque"), "Estoque", 0),
+        "categoria": category,
+    }
 
 
 def credentials(data):

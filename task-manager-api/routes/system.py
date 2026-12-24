@@ -1,5 +1,4 @@
 from flask import Blueprint
-
 from utils.clock import utc_now
 
 system_bp = Blueprint("system", __name__)

@@ -25,19 +25,19 @@ class Task(db.Model):
     category = db.relationship("Category", backref="tasks")
 
     def to_dict(self):
-        return dict(
-            id=self.id,
-            title=self.title,
-            description=self.description,
-            status=self.status,
-            priority=self.priority,
-            user_id=self.user_id,
-            category_id=self.category_id,
-            created_at=str(self.created_at),
-            updated_at=str(self.updated_at),
-            due_date=str(self.due_date) if self.due_date else None,
-            tags=self.tags.split(",") if self.tags else [],
-        )
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "status": self.status,
+            "priority": self.priority,
+            "user_id": self.user_id,
+            "category_id": self.category_id,
+            "created_at": str(self.created_at),
+            "updated_at": str(self.updated_at),
+            "due_date": str(self.due_date) if self.due_date else None,
+            "tags": self.tags.split(",") if self.tags else [],
+        }
 
     def is_overdue(self, now):
         return (

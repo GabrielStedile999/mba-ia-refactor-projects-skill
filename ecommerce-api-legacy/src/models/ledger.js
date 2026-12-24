@@ -16,9 +16,9 @@ function makeLedger(db) {
   `);
 
   return {
-    activeCourse: id => course.get(id),
+    activeCourse: (id) => course.get(id),
     reportRows: () => report.all(),
-    deleteUser: id => remove.run(id).changes > 0,
+    deleteUser: (id) => remove.run(id).changes > 0,
 
     // Não há await dentro da transação. Outras requisições não intercalam alterações.
     purchase({ name, email, hash }, selected, status) {

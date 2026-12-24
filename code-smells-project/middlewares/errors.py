@@ -1,7 +1,6 @@
 from flask import jsonify
-from werkzeug.exceptions import HTTPException
-
 from services.errors import DomainError
+from werkzeug.exceptions import HTTPException
 
 
 def register_errors(app):

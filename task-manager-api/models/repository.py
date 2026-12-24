@@ -1,9 +1,9 @@
+from database import db
+from services.errors import DomainError
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import joinedload
 
-from database import db
 from models import Category, Task, User
-from services.errors import DomainError
 
 MISSING = {
     User: "Usuário não encontrado",

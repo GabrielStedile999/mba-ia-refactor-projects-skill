@@ -2,7 +2,6 @@ from functools import wraps
 from secrets import compare_digest
 
 from flask import current_app, request
-
 from services.errors import DomainError
 
 

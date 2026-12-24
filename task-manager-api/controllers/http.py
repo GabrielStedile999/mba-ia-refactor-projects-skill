@@ -1,5 +1,4 @@
 from flask import current_app, request
-
 from services import auth
 from services.errors import DomainError
 

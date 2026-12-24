@@ -1,6 +1,6 @@
+from database import db
 from sqlalchemy import case, func, select
 
-from database import db
 from models import Category, Task, User
 from models.task import CLOSED
 

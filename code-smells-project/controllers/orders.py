@@ -1,6 +1,7 @@
-from controllers.http import body, success
 from models.orders import list_orders
 from services import orders
+
+from controllers.http import body, success
 
 
 def index(user_id=None):
@@ -13,7 +14,7 @@ def create():
 
 def update(order_id):
     orders.change_status(order_id, body().get("status"))
-    return dict(sucesso=True, mensagem="Status atualizado")
+    return {"sucesso": True, "mensagem": "Status atualizado"}
 
 
 def report():

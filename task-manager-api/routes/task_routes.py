@@ -1,6 +1,5 @@
-from flask import Blueprint
-
 from controllers import tasks
+from flask import Blueprint
 
 task_bp = Blueprint("tasks", __name__)
 task_bp.get("/tasks")(tasks.index)

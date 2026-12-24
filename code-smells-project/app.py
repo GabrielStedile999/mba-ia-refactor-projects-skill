@@ -1,7 +1,6 @@
-from flask import Flask
-
 from config import settings
 from database import close_db, initialize
+from flask import Flask
 from middlewares.errors import register_errors
 from routes.api import api
 

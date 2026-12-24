@@ -1,8 +1,7 @@
-from sqlalchemy.exc import IntegrityError
-from werkzeug.exceptions import HTTPException
-
 from database import db
 from services.errors import DomainError
+from sqlalchemy.exc import IntegrityError
+from werkzeug.exceptions import HTTPException
 
 
 def register_errors(app):

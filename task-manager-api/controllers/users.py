@@ -1,10 +1,10 @@
 from flask import current_app, request
-
-from controllers.http import body, current_user
 from models import User, repository
 from services import auth, validation
 from services.errors import DomainError
 from utils.clock import utc_now
+
+from controllers.http import body, current_user
 
 
 def index():
@@ -21,9 +21,11 @@ def show(user_id):
 
 def create():
     fields = validation.user_fields(body(), creating=True)
-    if fields.get("role", "user") != "user" or "active" in fields:
-        if not request.headers.get("Authorization") or current_user().role != "admin":
-            raise DomainError("Somente administradores podem definir privilégios", 403)
+    privileged = fields.get("role", "user") != "user" or "active" in fields
+    if privileged and (
+        not request.headers.get("Authorization") or current_user().role != "admin"
+    ):
+        raise DomainError("Somente administradores podem definir privilégios", 403)
     user = auth.save_user(User(), fields)
     return user.to_dict(), 201
 
@@ -50,24 +52,24 @@ def tasks(user_id):
     user = repository.require(User, user_id)
     now = utc_now()
     return [
-        dict(
-            id=task.id,
-            title=task.title,
-            description=task.description,
-            status=task.status,
-            priority=task.priority,
-            created_at=str(task.created_at),
-            due_date=str(task.due_date) if task.due_date else None,
-            overdue=task.is_overdue(now),
-        )
+        {
+            "id": task.id,
+            "title": task.title,
+            "description": task.description,
+            "status": task.status,
+            "priority": task.priority,
+            "created_at": str(task.created_at),
+            "due_date": str(task.due_date) if task.due_date else None,
+            "overdue": task.is_overdue(now),
+        }
         for task in user.tasks
     ]
 
 
 def login():
     user = auth.authenticate(body())
-    return dict(
-        message="Login realizado com sucesso",
-        user=user.to_dict(),
-        token=auth.issue_token(user, current_app.config["SECRET_KEY"]),
-    )
+    return {
+        "message": "Login realizado com sucesso",
+        "user": user.to_dict(),
+        "token": auth.issue_token(user, current_app.config["SECRET_KEY"]),
+    }

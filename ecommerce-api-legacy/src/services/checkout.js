@@ -14,11 +14,19 @@ async function hashPassword(password) {
 function readInput(input) {
   const { usr: name, eml: email, pwd: password, c_id: courseId, card } = input ?? {};
   const id = typeof courseId === 'string' && /^\d+$/.test(courseId) ? Number(courseId) : courseId;
-  if (typeof name !== 'string' || !name.trim() || name.length > 200 ||
-      typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !Number.isSafeInteger(id) || id < 1 ||
-      typeof card !== 'string' || !/^\d{13,19}$/.test(card) ||
-      (password !== undefined && (typeof password !== 'string' || !password || password.length > 512))) {
+  if (
+    typeof name !== 'string' ||
+    !name.trim() ||
+    name.length > 200 ||
+    typeof email !== 'string' ||
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !Number.isSafeInteger(id) ||
+    id < 1 ||
+    typeof card !== 'string' ||
+    !/^\d{13,19}$/.test(card) ||
+    (password !== undefined && (typeof password !== 'string' || !password || password.length > 512))
+  ) {
     throw new DomainError(400, 'Bad Request');
   }
   return { name: name.trim(), email: email.toLowerCase(), password, courseId: id, card };

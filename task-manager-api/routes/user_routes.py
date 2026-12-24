@@ -1,6 +1,5 @@
-from flask import Blueprint
-
 from controllers import users
+from flask import Blueprint
 
 user_bp = Blueprint("users", __name__)
 user_bp.get("/users")(users.index)

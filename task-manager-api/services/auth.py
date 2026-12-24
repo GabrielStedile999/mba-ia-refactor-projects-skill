@@ -1,8 +1,8 @@
 import hmac
 
 from itsdangerous import BadData, URLSafeTimedSerializer
-
 from models import User, repository
+
 from services.errors import DomainError
 from services.validation import email_address
 

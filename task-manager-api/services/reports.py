@@ -39,38 +39,39 @@ def summary():
     priorities = statistics.by_priority()
     created, done = statistics.recent(now - REPORT_WINDOW)
     users = [
-        dict(
-            user_id=key,
-            user_name=name,
-            total_tasks=total,
-            completed_tasks=completed,
-            completion_rate=percent(completed, total),
-        )
+        {
+            "user_id": key,
+            "user_name": name,
+            "total_tasks": total,
+            "completed_tasks": completed,
+            "completion_rate": percent(completed, total),
+        }
         for key, name, total, completed in statistics.productivity()
     ]
     overdue = [
-        dict(
-            id=task.id,
-            title=task.title,
-            due_date=str(task.due_date),
-            days_overdue=(now - task.due_date).days,
-        )
+        {
+            "id": task.id,
+            "title": task.title,
+            "due_date": str(task.due_date),
+            "days_overdue": (now - task.due_date).days,
+        }
         for task in statistics.overdue_tasks(now)
     ]
-    return dict(
-        generated_at=str(now),
-        overview=dict(
-            total_tasks=sum(statuses.values()),
-            total_users=len(users),
-            total_categories=statistics.category_count(),
-        ),
-        tasks_by_status=statuses,
-        tasks_by_priority={
+    return {
+        "generated_at": str(now),
+        "overview": {
+            "total_tasks": sum(statuses.values()),
+            "total_users": len(users),
+            "total_categories": statistics.category_count(),
+        },
+        "tasks_by_status": statuses,
+        "tasks_by_priority": {
             name: priorities.get(i, 0) for i, name in enumerate(PRIORITIES, 1)
         },
-        overdue=dict(count=late, tasks=overdue),
-        recent_activity=dict(
-            tasks_created_last_7_days=created, tasks_completed_last_7_days=done
-        ),
-        user_productivity=users,
-    )
+        "overdue": {"count": late, "tasks": overdue},
+        "recent_activity": {
+            "tasks_created_last_7_days": created,
+            "tasks_completed_last_7_days": done,
+        },
+        "user_productivity": users,
+    }

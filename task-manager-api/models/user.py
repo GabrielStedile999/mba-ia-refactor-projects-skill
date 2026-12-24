@@ -1,7 +1,6 @@
-from werkzeug.security import check_password_hash, generate_password_hash
-
 from database import db
 from utils.clock import utc_now
+from werkzeug.security import check_password_hash, generate_password_hash
 
 ROLES = ("user", "manager", "admin")
 
@@ -19,14 +18,14 @@ class User(db.Model):
     tasks = db.relationship("Task", back_populates="user", cascade="all, delete")
 
     def to_dict(self):
-        return dict(
-            id=self.id,
-            name=self.name,
-            email=self.email,
-            role=self.role,
-            active=self.active,
-            created_at=str(self.created_at),
-        )
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "role": self.role,
+            "active": self.active,
+            "created_at": str(self.created_at),
+        }
 
     def set_password(self, password):
         self.password = generate_password_hash(password)

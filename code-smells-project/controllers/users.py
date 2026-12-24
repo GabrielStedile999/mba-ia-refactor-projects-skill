@@ -1,9 +1,9 @@
-from werkzeug.security import check_password_hash, generate_password_hash
-
-from controllers.http import body, success
 from models import users
 from services.errors import DomainError
 from services.validation import credentials, text
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from controllers.http import body, success
 
 
 def index():
