@@ -10,3 +10,6 @@ venv/
 # SQLite
 *.db
 instance/
+
+.ruff_cache/
+*.db-*
