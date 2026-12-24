@@ -1,0 +1,52 @@
+{
+  "code-smells-project": [
+    "DELETE /produtos/{id}",
+    "GET /",
+    "GET /health",
+    "GET /pedidos",
+    "GET /pedidos/usuario/{id}",
+    "GET /produtos",
+    "GET /produtos/busca",
+    "GET /produtos/{id}",
+    "GET /relatorios/vendas",
+    "GET /usuarios",
+    "GET /usuarios/{id}",
+    "POST /admin/query",
+    "POST /admin/reset-db",
+    "POST /login",
+    "POST /pedidos",
+    "POST /produtos",
+    "POST /usuarios",
+    "PUT /pedidos/{id}/status",
+    "PUT /produtos/{id}"
+  ],
+  "ecommerce-api-legacy": [
+    "DELETE /api/users/{id}",
+    "GET /api/admin/financial-report",
+    "POST /api/checkout"
+  ],
+  "task-manager-api": [
+    "DELETE /categories/{id}",
+    "DELETE /tasks/{id}",
+    "DELETE /users/{id}",
+    "GET /",
+    "GET /categories",
+    "GET /health",
+    "GET /reports/summary",
+    "GET /reports/user/{id}",
+    "GET /tasks",
+    "GET /tasks/search",
+    "GET /tasks/stats",
+    "GET /tasks/{id}",
+    "GET /users",
+    "GET /users/{id}",
+    "GET /users/{id}/tasks",
+    "POST /categories",
+    "POST /login",
+    "POST /tasks",
+    "POST /users",
+    "PUT /categories/{id}",
+    "PUT /tasks/{id}",
+    "PUT /users/{id}"
+  ]
+}
