@@ -4,7 +4,6 @@ import argparse
 import http.client
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import shutil
@@ -14,6 +13,7 @@ import sys
 import tempfile
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX = json.loads(Path(__file__).with_name("routes.json").read_text(encoding="utf8"))
@@ -143,6 +143,28 @@ require('./src/app');
                         assert secret.encode() not in output, "Dados sensíveis nos logs"
 
 
+def redact(value):
+    if isinstance(value, dict):
+        return {
+            key: "••••••"
+            if key.lower()
+            in {
+                "senha",
+                "password",
+                "card",
+                "pwd",
+                "authorization",
+                "x-admin-token",
+                "token",
+            }
+            else redact(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [redact(item) for item in value]
+    return value
+
+
 class Client:
     def __init__(self, port, env, legacy):
         self.port, self.legacy = port, legacy
@@ -150,11 +172,13 @@ class Client:
         self.password = env["SEED_PASSWORD"]
         self.called = set()
         self.count = 0
+        self.trace = []
 
     def __call__(self, method, path, body=None, expected=200, headers=None):
         conn = http.client.HTTPConnection(HOST, self.port, timeout=8)
         try:
             payload = json.dumps(body) if body is not None else None
+            start = time.perf_counter()
             conn.request(
                 method,
                 path,
@@ -173,10 +197,28 @@ class Client:
             if "application/json" in res.getheader("Content-Type", ""):
                 if not self.legacy:
                     assert not re.search(
-                        r'"(senha|password|secret_key|db_path|pass)"\s*:', text, re.I
+                        r'"(senha|password|secret_key|db_path|pass)"\s*:',
+                        text,
+                        re.IGNORECASE,
                     )
-                return json.loads(text)
-            return text
+                result = json.loads(text)
+            else:
+                result = text
+            if not self.legacy:
+                self.trace.append(
+                    redact(
+                        {
+                            "method": method,
+                            "path": path,
+                            "status": res.status,
+                            "expected": expected,
+                            "ms": round((time.perf_counter() - start) * 1000, 1),
+                            "request": {"headers": headers or {}, "body": body},
+                            "response": result,
+                        }
+                    )
+                )
+            return result
         finally:
             conn.close()
 
@@ -185,7 +227,12 @@ def store(call):
     assert call("GET", "/")["versao"] == "1.0.0"
     assert call("GET", "/health")["counts"]["produtos"] == 10
     assert len(call("GET", "/produtos")["dados"]) == 10
-    product = dict(nome="Livro Teste", preco=12.5, estoque=5, categoria="livros")
+    product = {
+        "nome": "Livro Teste",
+        "preco": 12.5,
+        "estoque": 5,
+        "categoria": "livros",
+    }
     pid = call("POST", "/produtos", product, 201)["dados"]["id"]
     product_path = f"/produtos/{pid}"
     call("PUT", product_path, dict(product, preco=15))
@@ -193,18 +240,30 @@ def store(call):
     assert (
         call("GET", "/produtos/busca?q=Livro&preco_min=10&preco_max=20")["total"] == 1
     )
-    account = dict(email="ana@example.org", senha=call.password)
+    account = {"email": "ana@example.org", "senha": call.password}
     uid = call("POST", "/usuarios", dict(account, nome="Ana"), 201)["dados"]["id"]
     assert len(call("GET", "/usuarios")["dados"]) == 4
     assert call("GET", f"/usuarios/{uid}")["dados"]["nome"] == "Ana"
     assert call("POST", "/login", account)["dados"]["id"] == uid
     call("POST", "/login", dict(account, senha="incorreta"), 401)
-    item = dict(produto_id=pid, quantidade=2)
-    order = dict(usuario_id=uid, itens=[item])
+    item = {"produto_id": pid, "quantidade": 2}
+    order = {"usuario_id": uid, "itens": [item]}
     if not call.legacy:
         call("PUT", product_path, dict(product, categoria="desconhecida"), 400)
         call("POST", "/pedidos", dict(order, itens=[item] * 3), 400)
         call("POST", "/pedidos", dict(order, itens=[dict(item, quantidade=-1)]), 400)
+        # Uma segunda linha inválida precisa desfazer também a reserva da primeira.
+        before = call("GET", "/produtos/1")["dados"]["estoque"]
+        call(
+            "POST",
+            "/pedidos",
+            dict(
+                order,
+                itens=[{"produto_id": 1, "quantidade": 1}, dict(item, quantidade=6)],
+            ),
+            400,
+        )
+        assert call("GET", "/produtos/1")["dados"]["estoque"] == before
         assert call("GET", "/pedidos")["dados"] == []
         assert call("GET", product_path)["dados"]["estoque"] == 5
         call("GET", "/produtos/busca?preco_max=x", expected=400)
@@ -238,13 +297,13 @@ def store(call):
 def lms(call):
     report = "/api/admin/financial-report"
     checkout = "/api/checkout"
-    student = dict(
-        usr="Ana",
-        eml="ana@example.org",
-        pwd=call.password,
-        c_id=2,
-        card="4111222233334444",
-    )
+    student = {
+        "usr": "Ana",
+        "eml": "ana@example.org",
+        "pwd": call.password,
+        "c_id": 2,
+        "card": "4111222233334444",
+    }
 
     def courses():
         return {row["course"]: row for row in call("GET", report, headers=call.admin)}
@@ -276,7 +335,7 @@ def tasks(call):
     assert len(call("GET", "/tasks")) == 10
     assert len(call("GET", "/users")) == 3
     assert len(call("GET", "/categories")) == 4
-    credentials = dict(email="bia@example.org", password=call.password)
+    credentials = {"email": "bia@example.org", "password": call.password}
     user = dict(credentials, name="Bia")
     uid = call("POST", "/users", user, 201)["id"]
     target = f"/users/{uid}"
@@ -295,14 +354,14 @@ def tasks(call):
     cid = call("POST", "/categories", {"name": "QA"}, 201)["id"]
     category = f"/categories/{cid}"
     assert call("PUT", category, {"color": "#00AA11"})["color"] == "#00AA11"
-    task = dict(
-        title="Verificar filtros",
-        due_date="2001-01-01",
-        user_id=uid,
-        category_id=cid,
-        priority=2,
-        tags=["http", "qa"],
-    )
+    task = {
+        "title": "Verificar filtros",
+        "due_date": "2001-01-01",
+        "user_id": uid,
+        "category_id": cid,
+        "priority": 2,
+        "tags": ["http", "qa"],
+    }
     tid = call("POST", "/tasks", task, 201)["id"]
     task_path = f"/tasks/{tid}"
     assert call("GET", task_path)["overdue"] is True
@@ -328,8 +387,36 @@ def tasks(call):
     call("DELETE", task_path)
     call("GET", task_path, expected=404)
     call("DELETE", category)
+    if not call.legacy:
+        call("PUT", "/users/1", {"name": "Outro"}, 403, auth)
+        credentials["password"] = secrets.token_urlsafe()
+        call("PUT", target, {"password": credentials["password"]}, headers=auth)
+        call("PUT", target, {"name": "Sem sessão"}, 401, auth)
+        auth = {
+            "Authorization": "Bearer " + call("POST", "/login", credentials)["token"]
+        }
     call("DELETE", target, headers=auth)
     call("GET", target, expected=404)
+
+
+CHECKS = {
+    "code-smells-project": store,
+    "ecommerce-api-legacy": lms,
+    "task-manager-api": tasks,
+}
+
+
+def run_project(project, legacy=None):
+    if not __debug__:
+        raise RuntimeError("Ative as asserções do Python para executar os testes")
+    with server(project, legacy) as call:
+        CHECKS[project](call)
+        missing = set(MATRIX[project]) - call.called
+        assert not missing, f"Rotas sem sucesso HTTP: {missing}"
+        print(
+            f"  OK · {len(call.called)}/{len(MATRIX[project])} contratos · {call.count} requisições"
+        )
+        return call
 
 
 def main():
@@ -341,25 +428,13 @@ def main():
     )
     parser.add_argument("--project", choices=list(MATRIX))
     options = parser.parse_args()
-    if not __debug__:
-        raise RuntimeError("Ative as asserções do Python para executar os testes")
     total = count = 0
-    for project, check in [
-        ("code-smells-project", store),
-        ("ecommerce-api-legacy", lms),
-        ("task-manager-api", tasks),
-    ]:
+    for project in CHECKS:
         if options.project and project != options.project:
             continue
-        with server(project, options.legacy and options.legacy.resolve()) as call:
-            check(call)
-            missing = set(MATRIX[project]) - call.called
-            assert not missing, f"Rotas sem sucesso HTTP: {missing}"
-            print(
-                f"  OK · {len(call.called)}/{len(MATRIX[project])} contratos · {call.count} requisições"
-            )
-            total += len(call.called)
-            count += call.count
+        call = run_project(project, options.legacy and options.legacy.resolve())
+        total += len(call.called)
+        count += call.count
     print(f"\nOK · {total} contratos · {count} requisições")
 
 

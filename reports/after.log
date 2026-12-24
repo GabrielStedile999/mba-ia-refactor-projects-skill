@@ -1,0 +1,99 @@
+
+code-smells-project | boot OK | banco temporário
+  200  GET    /
+  200  GET    /health
+  200  GET    /produtos
+  201  POST   /produtos
+  200  PUT    /produtos/11
+  200  GET    /produtos/11
+  200  GET    /produtos/busca?q=Livro&preco_min=10&preco_max=20
+  201  POST   /usuarios
+  200  GET    /usuarios
+  200  GET    /usuarios/4
+  200  POST   /login
+  401  POST   /login
+  400  PUT    /produtos/11
+  400  POST   /pedidos
+  400  POST   /pedidos
+  200  GET    /produtos/1
+  400  POST   /pedidos
+  200  GET    /produtos/1
+  200  GET    /pedidos
+  200  GET    /produtos/11
+  400  GET    /produtos/busca?preco_max=x
+  200  GET    /produtos/busca?preco_max=0
+  409  POST   /usuarios
+  201  POST   /produtos
+  200  GET    /produtos/busca?q=d%27arte
+  201  POST   /pedidos
+  200  GET    /produtos/11
+  200  PUT    /pedidos/1/status
+  200  GET    /pedidos
+  200  GET    /pedidos/usuario/4
+  200  GET    /relatorios/vendas
+  200  DELETE /produtos/11
+  404  GET    /produtos/11
+  403  POST   /admin/reset-db
+  403  POST   /admin/query
+  400  POST   /admin/query
+  200  POST   /admin/query
+  200  POST   /admin/reset-db
+  200  GET    /health
+  OK · 19/19 contratos · 39 requisições
+
+ecommerce-api-legacy | boot OK | banco temporário
+  403  GET    /api/admin/financial-report
+  403  DELETE /api/users/1
+  400  POST   /api/checkout
+  400  POST   /api/checkout
+  200  GET    /api/admin/financial-report
+  404  POST   /api/checkout
+  200  POST   /api/checkout
+  200  GET    /api/admin/financial-report
+  400  POST   /api/checkout
+  200  GET    /api/admin/financial-report
+  200  DELETE /api/users/2
+  200  GET    /api/admin/financial-report
+  404  DELETE /api/users/2
+  OK · 3/3 contratos · 13 requisições
+
+task-manager-api | boot OK | banco temporário
+  200  GET    /
+  200  GET    /health
+  200  GET    /tasks
+  200  GET    /users
+  200  GET    /categories
+  201  POST   /users
+  409  POST   /users
+  401  POST   /login
+  200  POST   /login
+  401  PUT    /users/4
+  403  PUT    /users/4
+  403  POST   /users
+  400  GET    /tasks/search?priority=x
+  400  POST   /tasks
+  200  PUT    /users/4
+  201  POST   /categories
+  200  PUT    /categories/5
+  201  POST   /tasks
+  200  GET    /tasks/11
+  200  GET    /tasks/search?q=Verificar&user_id=4&priority=2&status=pending
+  200  GET    /users/4
+  200  GET    /users/4/tasks
+  200  PUT    /tasks/11
+  200  GET    /tasks/11
+  200  GET    /tasks/stats
+  200  GET    /reports/summary
+  200  GET    /reports/user/4
+  200  DELETE /tasks/11
+  404  GET    /tasks/11
+  200  DELETE /categories/5
+  403  PUT    /users/1
+  200  PUT    /users/4
+  401  PUT    /users/4
+  200  POST   /login
+  200  DELETE /users/4
+  404  GET    /users/4
+  OK · 22/22 contratos · 36 requisições
+
+OK · 44 contratos · 88 requisições

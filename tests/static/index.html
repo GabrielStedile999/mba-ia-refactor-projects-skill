@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Testes de contrato · refactor-arch</title>
+    <link rel="icon" href="/static/logo.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <img src="/static/logo.svg" width="32" height="32" alt="" />refactor-arch
+        </div>
+        <div class="local"><i></i> Ambiente local</div>
+        <button id="export" disabled><span data-icon="download"></span>Exportar JSON</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1>Testes de contrato</h1>
+          <p id="stats" role="status">Iniciando as três APIs em bancos temporários…</p>
+        </div>
+        <button id="run" disabled><span data-icon="play"></span>Executar testes</button>
+      </div>
+      <p id="alert" role="alert" hidden></p>
+      <section id="projects" aria-label="Selecionar API"></section>
+      <div id="loading"><span data-icon="refresh"></span> Validando as rotas…</div>
+      <section class="inspector" id="inspector" hidden>
+        <div class="list">
+          <div class="heading">
+            <h2>Requisições <small id="amount"></small></h2>
+            <select aria-label="Filtrar por status HTTP" id="status">
+              <option value="">Todos os status</option>
+              <option value="2">2xx · Sucesso</option>
+              <option value="4">4xx · Erro esperado</option>
+            </select>
+          </div>
+          <label class="search"
+            ><span data-icon="search"></span>
+            <input
+              type="search"
+              placeholder="Buscar método ou rota"
+              aria-label="Buscar método ou rota"
+              id="search"
+            />
+          </label>
+          <div id="rows"></div>
+        </div>
+        <article id="detail">
+          <div class="endpoint"><span id="method"></span><code id="path"></code></div>
+          <div id="meta"></div>
+          <div class="tabs">
+            <button id="response" aria-pressed="true">Resposta</button>
+            <button id="request" aria-pressed="false">Requisição</button>
+            <button id="copy"><span data-icon="copy"></span> Copiar</button>
+          </div>
+          <pre tabindex="0" aria-label="Conteúdo HTTP"><code id="code"></code></pre>
+        </article>
+        <p id="empty" hidden>Nenhuma requisição encontrada. Tente outro termo ou filtro.</p>
+      </section>
+      <footer>
+        <span data-icon="database"></span>Os testes usam dados fictícios e bancos descartáveis.
+        Credenciais e cartões ficam ocultos.
+      </footer>
+    </main>
+  </body>
+</html>
