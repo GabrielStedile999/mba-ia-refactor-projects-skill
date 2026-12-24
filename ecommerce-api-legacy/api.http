@@ -1,31 +1,32 @@
-@baseUrl = http://localhost:3000
+@baseUrl = http://127.0.0.1:3000
+@adminToken = {{$processEnv ADMIN_TOKEN}}
 
-### Checkout - sucesso
+### Checkout aprovado com cartão fictício
 POST {{baseUrl}}/api/checkout
 Content-Type: application/json
 
 {
   "usr": "Guilherme",
-  "eml": "gui@fullcycle.com.br",
-  "pwd": "senhaforte",
+  "eml": "gui@example.org",
   "c_id": 2,
   "card": "4111222233334444"
 }
 
-### Checkout - pagamento recusado
+### Checkout recusado
 POST {{baseUrl}}/api/checkout
 Content-Type: application/json
 
 {
   "usr": "João",
-  "eml": "joao@teste.com",
-  "pwd": "123",
+  "eml": "joao@example.org",
   "c_id": 1,
   "card": "5111222233334444"
 }
 
-### Relatório financeiro administrativo
+### Relatório financeiro
 GET {{baseUrl}}/api/admin/financial-report
+X-Admin-Token: {{adminToken}}
 
-### Deletar usuário
-DELETE {{baseUrl}}/api/users/1
+### Excluir a conta de teste e suas matrículas
+DELETE {{baseUrl}}/api/users/2
+X-Admin-Token: {{adminToken}}
